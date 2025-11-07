@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login Panel</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f3f4f6;margin:0}
+    .card{background:white;padding:28px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.08);width:320px}
+    h1{font-size:20px;margin:0 0 12px}
+    label{display:block;font-size:13px;margin-top:8px}
+    input[type="text"],input[type="password"]{width:100%;padding:10px;border-radius:8px;border:1px solid #e5e7eb;margin-top:6px;box-sizing:border-box}
+    .actions{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+    button{padding:10px 14px;border-radius:8px;border:0;background:#111827;color:white;cursor:pointer}
+    .error{color:#b91c1c;font-size:13px;margin-top:10px;display:none}
+    .note{font-size:12px;color:#6b7280;margin-top:10px}
+    .showpass{font-size:13px}
+  </style>
+</head>
+<body>
+  <form class="card" id="loginForm" autocomplete="off" novalidate>
+    <h1>Masuk</h1>
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" inputmode="text" autocomplete="username" required />
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <label class="showpass"><input id="togglePwd" type="checkbox"> Tampilkan</label>
+      <div class="actions">
+        <button id="submitBtn" type="submit">Login</button>
+      </div>
+    </div>
+
+    <div id="error" class="error" role="status" aria-live="polite"></div>
+  </form>
+
+  <script>
+    (function(){
+      const form = document.getElementById('loginForm');
+      const userInput = document.getElementById('username');
+      const passInput = document.getElementById('password');
+      const err = document.getElementById('error');
+      const toggle = document.getElementById('togglePwd');
+
+      // credentials are matched exactly (case-sensitive)
+      const VALID_USERNAME = 'Admin';
+      const VALID_PASSWORD = 'Pramuka';
+      const REDIRECT = '../admin.html';
+
+      toggle.addEventListener('change', ()=>{
+        passInput.type = toggle.checked ? 'text' : 'password';
+      });
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        err.style.display = 'none';
+        const u = (userInput.value || '').trim();
+        const p = (passInput.value || '').trim();
+
+        if(u === VALID_USERNAME && p === VALID_PASSWORD){
+          // successful - navigate to admin file
+          window.location.href = REDIRECT;
+        } else {
+          err.textContent = 'Username atau password salah.';
+          err.style.display = 'block';
+          passInput.value = '';
+          passInput.focus();
+        }
+      });
+
+      // Accessibility: focus first field on load
+      userInput.focus();
+    })();
+  </script>
+</body>
+</html>

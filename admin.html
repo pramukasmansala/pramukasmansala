@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin</title>
+    <link rel="stylesheet" href="Style/Admin.css">
+</head>
+<body>
+    <header>
+        <h1>Dashboard Admin</h1>
+        <nav>
+            <button id="btn-post">Kelola Postingan</button>
+            <button id="btn-users">Kelola Akun</button>
+        </nav>
+    </header>
+    <main>
+        <section id="post-section" class="active">
+            <h2>Unggah Postingan</h2>
+            <form id="postForm" enctype="multipart/form-data">
+                <input type="text" id="title" placeholder="Judul" required>
+                <textarea id="content" placeholder="Isi postingan" required></textarea>
+                <input type="file" id="image" accept="image/*" required>
+                <button type="submit">Unggah</button>
+            </form>
+            <h3>Daftar Postingan</h3>
+            <ul id="postList"></ul>
+        </section>
+        <section id="users-section" style="display:none;">
+            <h2>Kelola Akun</h2>
+            <table id="userTable">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data akun akan diisi via JS -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <script src="assets/js/admin.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script>
+    // Inisialisasi Supabase
+    const supabaseUrl = 'https://ojwafenhjrdifxootwbv.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qd2FmZW5oanJkaWZ4b290d2J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA2MjY4NDUsImV4cCI6MjA3NjIwMjg0NX0.HB9WObuhBFXg50WjRq2v88Crr6GI1IrHt77p192zc_M';
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    async function fetchAndRenderPosts() {
+        const postList = document.getElementById('postList');
+        postList.innerHTML = '<li>Memuat data...</li>';
+        const { data, error } = await supabase.from('berita').select('*').order('id', { ascending: false });
+        if (error) {
+            postList.innerHTML = '<li>Gagal memuat data: ' + error.message + '</li>';
+            return;
+        }
+        if (!data || data.length === 0) {
+            postList.innerHTML = '<li>Belum ada postingan.</li>';
+            return;
+        }
+        postList.innerHTML = data.map(post => `
+            <li style="margin-bottom:24px;list-style:none;background:#fffef9;padding:18px 16px;border-radius:10px;box-shadow:0 2px 8px rgba(129,37,28,0.07);display:flex;gap:18px;align-items:flex-start;position:relative;">
+                <img src="${post.image_url}" alt="Gambar Berita" style="width:90px;height:90px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+                <div style="flex:1;">
+                    <strong style="color:#81251c;font-size:1.1rem;">${post.title}</strong>
+                    <p style="margin:6px 0 0 0;color:#333;">${post.content}</p>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    <button class="edit-btn" data-id="${post.id}" style="background:#b85c38;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">Edit</button>
+                    <button class="delete-btn" data-id="${post.id}" style="background:#81251c;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">Hapus</button>
+                </div>
+            </li>
+        `).join('');
+        // Tambahkan event listener untuk tombol hapus
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.onclick = async function() {
+                if(confirm('Yakin ingin menghapus berita ini?')) {
+                    const id = this.getAttribute('data-id');
+                    const { error } = await supabase.from('berita').delete().eq('id', id);
+                    if(error) {
+                        alert('Gagal menghapus: ' + error.message);
+                    } else {
+                        fetchAndRenderPosts();
+                    }
+                }
+            };
+        });
+        // Tambahkan event listener untuk tombol edit
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.onclick = function() {
+                const id = this.getAttribute('data-id');
+                const post = data.find(p => p.id == id);
+                showEditModal(post);
+            };
+        });
+    }
+
+    // Modal edit berita
+    function showEditModal(post) {
+        let modal = document.getElementById('edit-modal');
+        if(!modal) {
+            modal = document.createElement('div');
+            modal.id = 'edit-modal';
+            modal.style = 'position:fixed;z-index:9999;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;';
+            modal.innerHTML = `
+                <div style="background:#fffef9;max-width:420px;width:90vw;max-height:90vh;overflow:auto;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.18);padding:32px 24px;position:relative;">
+                    <button id="close-edit-modal" style="position:absolute;top:12px;right:18px;font-size:1.6rem;background:none;border:none;color:#81251c;cursor:pointer;">&times;</button>
+                    <h3 style='color:#b85c38;text-align:center;'>Edit Berita</h3>
+                    <form id="editForm">
+                        <input type="text" id="edit-title" value="" placeholder="Judul" required style="width:100%;margin-bottom:12px;padding:8px 10px;border-radius:8px;border:1.5px solid #b85c38;">
+                        <textarea id="edit-content" placeholder="Isi postingan" required style="width:100%;margin-bottom:12px;padding:8px 10px;border-radius:8px;border:1.5px solid #b85c38;min-height:80px;"></textarea>
+                        <button type="submit" style="background:#81251c;color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;width:100%;">Simpan Perubahan</button>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        document.getElementById('edit-title').value = post.title;
+        document.getElementById('edit-content').value = post.content;
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        document.getElementById('close-edit-modal').onclick = function() {
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        };
+        document.getElementById('editForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const newTitle = document.getElementById('edit-title').value;
+            const newContent = document.getElementById('edit-content').value;
+            const { error } = await supabase.from('berita').update({ title: newTitle, content: newContent }).eq('id', post.id);
+            if(error) {
+                alert('Gagal update: ' + error.message);
+            } else {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+                fetchAndRenderPosts();
+            }
+        };
+    }
+
+    document.getElementById('postForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const title = document.getElementById('title').value;
+        const content = document.getElementById('content').value;
+        const imageFile = document.getElementById('image').files[0];
+        if (!imageFile) return alert('Pilih gambar terlebih dahulu!');
+
+        // Upload gambar ke Supabase Storage
+        const fileExt = imageFile.name.split('.').pop();
+        const fileName = `${Date.now()}-${Math.random().toString(36).substr(2, 8)}.${fileExt}`;
+        const { data: uploadData, error: uploadError } = await supabase.storage.from('berita-images').upload(fileName, imageFile);
+        if (uploadError) {
+            alert('Gagal upload gambar: ' + uploadError.message);
+            return;
+        }
+        const imageUrl = `${supabaseUrl}/storage/v1/object/public/berita-images/${fileName}`;
+
+        // Simpan data postingan ke tabel 'berita'
+        const { data, error } = await supabase.from('berita').insert([
+            { title, content, image_url: imageUrl }
+        ]);
+        if (error) {
+            alert('Gagal menyimpan postingan: ' + error.message);
+        } else {
+            alert('Postingan berhasil diunggah!');
+            document.getElementById('postForm').reset();
+            fetchAndRenderPosts();
+        }
+    });
+
+    // Render postingan saat halaman dimuat
+    fetchAndRenderPosts();
+    </script>
+</body>
+</html>

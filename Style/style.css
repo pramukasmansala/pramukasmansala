@@ -1,0 +1,171 @@
+body{
+    margin:0;
+    padding: 0;
+
+    background-color: #F8F4E1;
+}
+header{
+    margin: 0;
+    padding: 0;
+    text-align: right;
+}
+.navbar{
+    padding: 10px 0;
+
+    background-color: #81251c;
+    color:#fffef9;
+    position: sticky;
+    width: 100%;
+    justify-content: right;
+    display: flex;
+}
+.navbar a{
+    padding: 5px 10px;
+    margin: 0 20px;
+
+    color: #fffef9;
+    text-decoration: none;
+}
+.navbar a:hover{
+    background-color: #81251c;
+    border-radius: 999px;
+}
+#home{
+    margin: 0;
+    padding: 0;
+}
+
+/* Slideshow styles */
+.slideshow-container {
+    position: relative;
+    max-width: 700px;
+    margin: 40px auto 0 auto;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    background: #fffef9;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.slide {
+    display: none;
+    text-align: center;
+}
+.slide img {
+    width: 100%;
+    height: 350px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+.fade {
+    animation-name: fade;
+    animation-duration: 1s;
+}
+@keyframes fade {
+    from {opacity: .4}
+    to {opacity: 1}
+}
+.prev, .next {
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    width: auto;
+    padding: 12px;
+    margin-top: -22px;
+    color: #81251c;
+    font-weight: bold;
+    font-size: 24px;
+    border-radius: 0 3px 3px 0;
+    user-select: none;
+    background: rgba(255,255,255,0.7);
+    transition: background 0.2s;
+    z-index: 2;
+}
+.next {
+    right: 0;
+    border-radius: 3px 0 0 3px;
+}
+.prev {
+    left: 0;
+}
+.prev:hover, .next:hover {
+    background: #f8f4e1;
+}
+.dots {
+    text-align: center;
+    margin-top: 10px;
+}
+.dot {
+    cursor: pointer;
+    height: 12px;
+    width: 12px;
+    margin: 0 4px;
+    background-color: #bbb;
+    border-radius: 50%;
+    display: inline-block;
+    transition: background-color 0.3s;
+}
+.dot.active {
+    background-color: #81251c;
+}
+
+/*profile page*/
+#profile{
+    margin: 20px;
+    padding: 20px;
+    background-color: #fffef9;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    border-radius: 12px;
+}
+
+#profile h1{
+    text-align: center;
+    color: #000000;
+}
+
+#profile p{
+    font-size: 18px;
+    line-height: 1.6;
+    color: #333333;
+    text-align: center;
+    margin: 0 10px;
+}
+
+/*structure page*/
+#anggota{
+    margin: 0;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 50%);
+    gap: 10px;
+}
+#pembina-khd, #pembina-cnd, #anggota {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 24px;
+    align-items: center;
+    margin: 32px 0;
+    background: #fffef9;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-radius: 12px;
+    padding: 24px;
+}
+.photo {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    background: #f8f4e1;
+    display: block;
+    margin: 0 auto;
+}
+.biodata {
+    font-size: 18px;
+    color: #333;
+    line-height: 1;
+}
+
+#structure #anggota{
+    width: 75%;
+    justify-content: center;
+    margin: 10px auto;
+}
